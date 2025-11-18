@@ -31,9 +31,9 @@ zstd = ["ruzstd"]
 
 trace = ["profiling"]
 tracing-tracy = []
-wgpu_trace = ["wgpu/trace"]
+# wgpu_trace = ["wgpu/trace"]
 ci_limits = []
-webgl = ["wgpu/webgl"]
+# webgl = ["wgpu/webgl"]
 webgpu = ["wgpu/webgpu"]
 wasi = ["wgpu/wasi"]
 ios_simulator = []
@@ -76,10 +76,13 @@ codespan-reporting = "0.11.0"
 #   "naga-ir",
 #   "fragile-send-sync-non-atomic-wasm",
 # ] }
-wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
+# wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
+wgpu = { git = "https://github.com/wasi-gfx/wgpu.git", rev = "dc57d9c3e55720eedc7dc60471f22ccfa560b30e", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
+
 
 # naga = { version = "0.19", features = ["wgsl-in"] }
-naga = { path = "../../../wgpu/naga", features = ["wgsl-in"] }
+# naga = { path = "../../../wgpu/naga", features = ["wgsl-in"] }
+naga = { git = "https://github.com/wasi-gfx/wgpu.git", rev = "dc57d9c3e55720eedc7dc60471f22ccfa560b30e", features = ["wgsl-in"] }
 serde = { version = "1", features = ["derive"] }
 bitflags = { version = "2.3", features = ["serde"] }
 bytemuck = { version = "1.5", features = ["derive"] }
@@ -112,7 +115,8 @@ log = "0.4"
 # naga_oil = { path = "../../../for-bevy/naga_oil", default-features = false, features = [
 #   "test_shader",
 # ] }
-naga_oil = { path = "../../../for-bevy/naga_oil" }
+# naga_oil = { path = "../../../for-bevy/naga_oil" }
+naga_oil = { git = "https://github.com/MendyBerger/naga_oil.git", rev = "36b2d5c3d6a0e2eb59ab5f6e5210727f4b660352" }
 wasi = "=0.13.1"
 
 # [target.'cfg(target_arch = "wasm32")'.dependencies]
@@ -132,9 +136,9 @@ wasi = "=0.13.1"
 [lints]
 workspace = true
 
-[patch.crates-io]
-wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"] }
-# naga = { path = "../../../wgpu/naga", default-features = false, features = [
-#   "test_shader",
-# ] }
-# raw-window-handle = { path = "../../raw-window-handle" }
+# [patch.crates-io]
+# wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"] }
+# # naga = { path = "../../../wgpu/naga", default-features = false, features = [
+# #   "test_shader",
+# # ] }
+# # raw-window-handle = { path = "../../raw-window-handle" }

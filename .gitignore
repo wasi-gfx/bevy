@@ -1,7 +1,7 @@
 /target
 crates/*/target
 **/*.rs.bk
-Cargo.lock
+# Cargo.lock // wanna make sure dependencies are all the same
 .cargo/config
 .cargo/config.toml
 /.idea

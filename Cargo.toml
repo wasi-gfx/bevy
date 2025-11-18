@@ -76,7 +76,7 @@ default = [
   "android_shared_stdcxx",
   "tonemapping_luts",
   "default_font",
-  "webgl2",
+  # "webgl2",
   "sysinfo_plugin",
   "bevy_debug_stepping",
 ]
@@ -172,7 +172,7 @@ trace_tracy_memory = [
 trace = ["bevy_internal/trace"]
 
 # Save a trace of all wgpu calls
-wgpu_trace = ["bevy_internal/wgpu_trace"]
+# wgpu_trace = ["bevy_internal/wgpu_trace"]
 
 # EXR image format support
 exr = ["bevy_internal/exr"]
@@ -2699,5 +2699,5 @@ panic = "abort"
 [package.metadata.docs.rs]
 cargo-args = ["-Zunstable-options", "-Zrustdoc-scrape-examples"]
 
-[patch.crates-io]
-getrandom = { path = "../for-bevy/getrandom" }
+# [patch.crates-io]
+# getrandom = { path = "../for-bevy/getrandom" }

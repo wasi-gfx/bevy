@@ -12,6 +12,8 @@ mod winit_config;
 mod winit_windows;
 mod winit;
 
+use std::{collections::HashMap, sync::Mutex};
+
 use approx::relative_eq;
 use bevy_a11y::AccessibilityRequested;
 use bevy_utils::{Duration, Instant};
@@ -430,10 +432,10 @@ fn handle_winit_event(
                 return;
             };
 
-            // let Ok((mut win, _)) = windows.get_mut(window) else {
-            //     warn!("Window {window:?} is missing `Window` component, skipping event {event:?}");
-            //     return;
-            // };
+            let Ok((mut win, _)) = windows.get_mut(window) else {
+                warn!("Window {window:?} is missing `Window` component, skipping event {event:?}");
+                return;
+            };
 
             // // Allow AccessKit to respond to `WindowEvent`s before they reach
             // // the engine.
@@ -447,10 +449,11 @@ fn handle_winit_event(
 
             match event {
                 WindowEvent::Resized(size) => {
-                    // react_to_resize(&mut win, size, &mut window_resized, window);
+                    react_to_resize(&mut win, size, &mut window_resized, window);
                 }
                 // WindowEvent::CloseRequested => app.send_event(WindowCloseRequested { window }),
                 WindowEvent::KeyboardInput { ref event } => {
+                    // log::info!("KeyboardInput: {:?}", event);
                     // if event.state.is_pressed() {
                     //     if let Some(char) = &event.text {
                     //         let char = char.clone();
@@ -475,21 +478,27 @@ fn handle_winit_event(
                         event::ElementState::Released => bevy_input::ButtonState::Released,
                     };
 
-                    if let (Some(key_code), Some(logical_key)) = (key_code, logical_key) {
-                        let output = bevy_input::keyboard::KeyboardInput {
-                            key_code,
-                            logical_key,
-                            state,
-                            window,
-                        };
-                        log::info!("sending event {:?}", output);
-                        // app.send_event(bevy_input::keyboard::KeyboardInput {
-                        //     key_code: bevy_input::keyboard::KeyCode::ArrowRight,
-                        //     logical_key: bevy_input::keyboard::Key::ArrowRight,
-                        //     state: bevy_input::ButtonState::Released,
-                        //     window,
-                        // });
-                        app.send_event(output);
+                    match (key_code, logical_key) {
+                        (Some(key_code), Some(logical_key)) => {
+                            let output = bevy_input::keyboard::KeyboardInput {
+                                key_code,
+                                logical_key,
+                                state,
+                                window,
+                            };
+                            // log::info!("sending event {:?}", output);
+                            // app.send_event(bevy_input::keyboard::KeyboardInput {
+                            //     key_code: bevy_input::keyboard::KeyCode::ArrowRight,
+                            //     logical_key: bevy_input::keyboard::Key::ArrowRight,
+                            //     state: bevy_input::ButtonState::Released,
+                            //     window,
+                            // });
+                            app.send_event(output);
+                        },
+                        (Some(_), None) | (None, Some(_)) => panic!("only one ofkey_code or logical_key is None"),
+                        (None, None) => {
+                            panic!("Neither");
+                        }
                     }
                 }
                 // WindowEvent::CursorMoved { position, .. } => {
@@ -755,9 +764,8 @@ fn run_app_update_if_should(
     app_exit_event_reader: &mut ManualEventReader<AppExit>,
     redraw_event_reader: &mut ManualEventReader<RequestRedraw>,
 ) {
-    log::info!("update/frame");
     runner_state.reset_on_update();
-    log::info!("{:?}", runner_state.active);
+    // log::info!("{:?}", runner_state.active);
 
     if !runner_state.active.should_run() {
         return;
@@ -779,7 +787,7 @@ fn run_app_update_if_should(
         // runner_state.last_update = Instant::now();
         runner_state.last_update = wasi::clocks::monotonic_clock::now();
 
-        log::info!("running update");
+        // log::info!("running update");
         app.update();
 
         // decide when to run the next update
@@ -840,3 +848,25 @@ fn react_to_resize(
         height: win.height(),
     });
 }
+
+
+// lazy_static::lazy_static! {
+//     static ref LABELS: Mutex<HashMap<String, wasi::clocks::monotonic_clock::Instant>> = Mutex::new(HashMap::new());
+// }
+
+// fn time(label: &str) {
+//     let now = wasi::clocks::monotonic_clock::now();
+//     LABELS.lock().unwrap().insert(label.to_string(), now);
+// }
+
+// fn time_end(label: &str) {
+//     let now = wasi::clocks::monotonic_clock::now();
+//     if let Some(start) = LABELS.lock().unwrap().remove(label) {
+//         print(&format!("{}: {}ms", label, (now - start) / 1000000));
+//     }
+
+// }
+// fn print(s: &str) {
+//     let stdout = wasi::cli::stdout::get_stdout();
+//     stdout.blocking_write_and_flush(s.as_bytes()).unwrap();
+// }

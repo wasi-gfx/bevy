@@ -10,9 +10,9 @@ pub mod window {
     use std::sync::Arc;
 
     pub use super::event::WindowId;
-    use wgpu::backend::wasi_webgpu::wasi::webgpu::{
-        graphics_context::Context,
-        surface::{CreateDesc, Surface},
+    use wgpu::backend::wasi_webgpu::wasi::{
+        graphics_context::graphics_context::Context,
+        surface::surface::{CreateDesc, Surface},
     };
     use raw_window_handle::{HasDisplayHandle, HasWindowHandle};
 
@@ -87,6 +87,7 @@ pub mod window {
             // let surface = Arc::new(surface);
             // let window_target = window_target
             *window_target.wasi_surface.lock().unwrap() = Some(Arc::clone(&surface));
+            // let graphics_context = Box::leak(Box::new(graphics_context));
             Ok(Window {
                 surface,
                 graphics_context,
@@ -99,10 +100,11 @@ pub mod window {
     }
 }
 
+
 pub mod event_loop {
-    use crate::winit::event::{Event, KeyEvent};
+    use crate::winit::{dpi::PhysicalSize, event::{Event, KeyEvent}};
     use std::{io::SeekFrom, marker::PhantomData, ops::Deref, sync::{Arc, Mutex}};
-    use wgpu::backend::wasi_webgpu::wasi::webgpu::surface::Surface;
+    use wgpu::backend::wasi_webgpu::wasi::surface::surface::Surface;
 
     use super::event::WindowId;
 
@@ -130,7 +132,7 @@ pub mod event_loop {
         {
             log::info!("running event loop");
             event_handler(Event::NewEvents, &self.window_target);
-            wasi::clocks::monotonic_clock::subscribe_duration(500_000_000).block();
+            // wasi::clocks::monotonic_clock::subscribe_duration(500_000_000).block();
             event_handler(Event::Resumed, &self.window_target);
             // panic!("not implemented");
             // loop {
@@ -180,22 +182,25 @@ pub mod event_loop {
                             &frame_pollable,
                         ];
             loop {
-                let mut event = None;
+                let mut events = Vec::new();
                 // match surface {
                 //     Some(surface) => {
                         let pollables_res = wgpu::backend::wasi_webgpu::wasi::io::poll::poll(&pollables[..]);
                         // log::info!("pollables_res: {:?}", pollables_res);
                         if pollables_res.contains(&0) {
                             let key = match surface.get_key_down() {
-                                Some(key) => match key.key {
-                                    Some(wgpu::backend::wasi_webgpu::wasi::webgpu::surface::Key::ArrowLeft) => Some(crate::winit::keyboard::KeyCode::ArrowLeft),
-                                    Some(wgpu::backend::wasi_webgpu::wasi::webgpu::surface::Key::ArrowRight) => Some(crate::winit::keyboard::KeyCode::ArrowRight),
-                                    _ => None,
+                                Some(key) => {
+                                    log::info!("key: {:?}", key);
+                                    match key.key {
+                                        Some(wgpu::backend::wasi_webgpu::wasi::surface::surface::Key::ArrowLeft) => Some(crate::winit::keyboard::KeyCode::ArrowLeft),
+                                        Some(wgpu::backend::wasi_webgpu::wasi::surface::surface::Key::ArrowRight) => Some(crate::winit::keyboard::KeyCode::ArrowRight),
+                                        _ => None,
+                                    }
                                 },
                                 None => panic!(),
                             };
                             if let Some(key) = key {
-                                event = Some(super::event::WindowEvent::KeyboardInput {
+                                events.push(super::event::WindowEvent::KeyboardInput {
                                     event: KeyEvent {
                                         // logical_key: crate::winit::keyboard::Key::Named(crate::winit::keyboard::NamedKey::R),
                                         state: crate::winit::event::ElementState::Pressed,
@@ -207,14 +212,14 @@ pub mod event_loop {
                         if pollables_res.contains(&1) {
                             let key = match surface.get_key_up() {
                                 Some(key) => match key.key {
-                                    Some(wgpu::backend::wasi_webgpu::wasi::webgpu::surface::Key::ArrowLeft) => Some(crate::winit::keyboard::KeyCode::ArrowLeft),
-                                    Some(wgpu::backend::wasi_webgpu::wasi::webgpu::surface::Key::ArrowRight) => Some(crate::winit::keyboard::KeyCode::ArrowRight),
+                                    Some(wgpu::backend::wasi_webgpu::wasi::surface::surface::Key::ArrowLeft) => Some(crate::winit::keyboard::KeyCode::ArrowLeft),
+                                    Some(wgpu::backend::wasi_webgpu::wasi::surface::surface::Key::ArrowRight) => Some(crate::winit::keyboard::KeyCode::ArrowRight),
                                     _ => None,
                                 },
                                 None => panic!(),
                             };
                             if let Some(key) = key {
-                                event = Some(super::event::WindowEvent::KeyboardInput {
+                                events.push(super::event::WindowEvent::KeyboardInput {
                                     event: KeyEvent {
                                         // logical_key: crate::winit::keyboard::Key::Named(crate::winit::keyboard::NamedKey::R),
                                         state: crate::winit::event::ElementState::Released,
@@ -224,13 +229,17 @@ pub mod event_loop {
                             }
                         }
                         if pollables_res.contains(&2) {
-                            // log::info!("resize");
+                            let resize = surface.get_resize().unwrap();
+                            events.push(super::event::WindowEvent::Resized(PhysicalSize {
+                                width: resize.width,
+                                height: resize.height,
+                            }));
                             // let event = canvas.get_pointer_down();
                             // print(&format!("pointer_down: {:?}", event));
                         }
                         if pollables_res.contains(&3) {
                             // log::info!("frame");
-                            event = Some(super::event::WindowEvent::RedrawRequested);
+                            events.push(super::event::WindowEvent::RedrawRequested);
                         }
                 //     },
                 //     None => {
@@ -240,8 +249,8 @@ pub mod event_loop {
                 //     },
                 // }
 
-                if let Some(event) = event.take() {
-                    log::info!("event {event:#?}");
+                for event in events {
+                    // log::info!("event {event:#?}");
                     let event = Event::WindowEvent {
                         window_id: WindowId(0),
                         event,

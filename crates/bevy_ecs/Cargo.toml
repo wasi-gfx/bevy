@@ -49,5 +49,5 @@ path = "examples/change_detection.rs"
 [lints]
 workspace = true
 
-[patch.crates-io]
-rand = { path = "../../rand" }
+# [patch.crates-io]
+# rand = { path = "../../rand" }

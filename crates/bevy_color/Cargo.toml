@@ -17,11 +17,12 @@ bytemuck = "1"
 serde = "1.0"
 thiserror = "1.0"
 # wgpu = { version = "0.19.3", default-features = false }
-wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"]}
+# wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"]}
+wgpu = { git = "https://github.com/wasi-gfx/wgpu.git", rev = "dc57d9c3e55720eedc7dc60471f22ccfa560b30e", default-features = false, features = ["wasi"]}
 encase = { version = "0.7", default-features = false }
 
 [lints]
 workspace = true
 
-[patch.crates-io]
-wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"]}
+# [patch.crates-io]
+# wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi"]}

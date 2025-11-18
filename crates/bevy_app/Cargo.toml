@@ -29,7 +29,8 @@ ron = { version = "0.8.0", optional = true }
 downcast-rs = "1.2.0"
 log = "0.4"
 
-wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
+# wgpu = { path = "../../../wgpu/wgpu", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
+wgpu = { git = "https://github.com/wasi-gfx/wgpu.git", rev = "dc57d9c3e55720eedc7dc60471f22ccfa560b30e", default-features = false, features = ["wasi", "wgsl", "naga", "naga-ir", "fragile-send-sync-non-atomic-wasm"]}
 # raw-window-handle = { git = "https://github.com/wasi-gfx/raw-window-handle.git", rev = "c14d47c8e5ea1ef9f776da481d8c4ee7e41f9832" }
 lazy_static = "1"
 
