@@ -744,22 +744,25 @@ unsafe fn EvalTspace<I: Geometry>(
 }
 
 unsafe fn CompareSubGroups(mut pg1: *const SSubGroup, mut pg2: *const SSubGroup) -> bool {
-    let mut bStillSame: bool = true;
-    let mut i = 0;
-    if (*pg1).iNrFaces != (*pg2).iNrFaces {
-        return false;
-    }
-    while i < (*pg1).iNrFaces as usize && bStillSame {
-        bStillSame = if (*pg1).pTriMembers[i] == (*pg2).pTriMembers[i] {
-            true
-        } else {
-            false
-        };
-        if bStillSame {
-            i += 1
-        }
-    }
-    return bStillSame;
+    // let mut bStillSame: bool = true;
+    // let mut i = 0;
+    // if (*pg1).iNrFaces != (*pg2).iNrFaces {
+    //     return false;
+    // }
+    // while i < (*pg1).iNrFaces as usize && bStillSame {
+    //     bStillSame = if (*pg1).pTriMembers[i] == (*pg2).pTriMembers[i] {
+    //         true
+    //     } else {
+    //         false
+    //     };
+    //     if bStillSame {
+    //         i += 1
+    //     }
+    // }
+    // return bStillSame;
+
+    // see: https://github.com/bevyengine/bevy/issues/21169
+    todo!()
 }
 unsafe fn QuickSort(mut pSortBuffer: *mut i32, mut iLeft: i32, mut iRight: i32, mut uSeed: u32) {
     let mut iL: i32 = 0;
